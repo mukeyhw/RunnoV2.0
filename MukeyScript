@@ -1,0 +1,101 @@
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- สร้าง GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MukeyScriptGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- ปุ่มเปิด GUI
+local openButton = Instance.new("TextButton")
+openButton.Name = "OpenButton"
+openButton.Text = "MukeyScript"
+openButton.Size = UDim2.new(0, 60, 0, 60)
+openButton.Position = UDim2.new(0, 10, 1, -80)
+openButton.BackgroundColor3 = Color3.new(0, 0, 0)
+openButton.BorderColor3 = Color3.new(1, 1, 1)
+openButton.TextColor3 = Color3.new(1, 1, 1)
+openButton.Font = Enum.Font.LuckiestGuy
+openButton.TextSize = 14
+openButton.Parent = screenGui
+
+-- เฟรมหลัก
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 200, 0, 150)
+mainFrame.Position = UDim2.new(0, 80, 0.5, -75)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+mainFrame.Visible = false
+mainFrame.Parent = screenGui
+
+-- ฟังก์ชันสร้างปุ่ม
+local function createButton(name, posY, callback)
+	local button = Instance.new("TextButton")
+	button.Name = name .. "Button"
+	button.Text = name .. " (ปิด)"
+	button.Size = UDim2.new(1, -20, 0, 40)
+	button.Position = UDim2.new(0, 10, 0, posY)
+	button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.LuckiestGuy
+	button.TextSize = 14
+	button.Parent = mainFrame
+
+	local isOn = false
+	button.MouseButton1Click:Connect(function()
+		isOn = not isOn
+		callback(isOn)
+		button.Text = name .. (isOn and " (เปิด)" or " (ปิด)")
+	end)
+end
+
+-- ปุ่มวิ่ง
+createButton("วิ่ง", 10, function(isOn)
+	if isOn then
+		player.Character.Humanoid.WalkSpeed = 50
+	else
+		player.Character.Humanoid.WalkSpeed = 16
+	end
+end)
+
+-- ปุ่มกระโดดสูง
+createButton("กระโดดสูง", 60, function(isOn)
+	if isOn then
+		player.Character.Humanoid.JumpPower = 120
+	else
+		player.Character.Humanoid.JumpPower = 50
+	end
+end)
+
+-- ปุ่ม NoClip
+local noclipConnection
+createButton("NoClip", 110, function(isOn)
+	if isOn then
+		noclipConnection = game:GetService("RunService").Stepped:Connect(function()
+			if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				for _, part in pairs(player.Character:GetDescendants()) do
+					if part:IsA("BasePart") and part.CanCollide == true then
+						part.CanCollide = false
+					end
+				end
+			end
+		end)
+	else
+		if noclipConnection then
+			noclipConnection:Disconnect()
+			noclipConnection = nil
+		end
+		-- เปิด CanCollide กลับทันที
+		for _, part in pairs(player.Character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = true
+			end
+		end
+	end
+end)
+
+-- เปิด/ปิด GUI
+openButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible = not mainFrame.Visible
+end)
